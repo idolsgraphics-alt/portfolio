@@ -160,4 +160,62 @@ document.addEventListener("DOMContentLoaded", () => {
     .catch(() => {
       // No uploaded items are shown if the manifest is unavailable.
     });
+
+  if ("indexedDB" in window) {
+    const databaseRequest = indexedDB.open("portfolioManager", 1);
+
+    databaseRequest.onupgradeneeded = () => {
+      databaseRequest.result.createObjectStore("uploads", {
+        keyPath: "id",
+        autoIncrement: true
+      });
+    };
+
+    databaseRequest.onsuccess = () => {
+      const transaction = databaseRequest.result.transaction("uploads", "readonly");
+      const request = transaction.objectStore("uploads").getAll();
+
+      request.onsuccess = () => {
+        const localItems = request.result.sort((a, b) => b.createdAt - a.createdAt);
+
+        localItems.slice().reverse().forEach((item) => {
+          const section = document.getElementById(item.target);
+          if (!section) return;
+
+          const grid = section.querySelector(
+            item.target === "sec-08" ? ".logo-grid" : ".artwork-grid"
+          );
+          if (!grid) return;
+
+          if (item.target === "sec-08") {
+            const figure = document.createElement("figure");
+            figure.className = "logo-card glow-hover";
+            const stage = document.createElement("div");
+            stage.className = "logo-stage";
+            const image = document.createElement("img");
+            image.src = item.data;
+            image.alt = item.alt || "Uploaded logo";
+            image.className = "zoomable";
+            image.dataset.lightZoom = "true";
+            image.loading = "lazy";
+            stage.appendChild(image);
+            figure.appendChild(stage);
+            grid.prepend(figure);
+          } else {
+            const figure = document.createElement("figure");
+            figure.className = "artwork-frame glow-hover";
+            const image = document.createElement("img");
+            image.src = item.data;
+            image.alt = item.alt || "Uploaded artwork";
+            image.className = "zoomable";
+            image.loading = "lazy";
+            figure.appendChild(image);
+            grid.prepend(figure);
+          }
+
+          bindZoomables();
+        });
+      };
+    };
+  }
 });

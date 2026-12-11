@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #070911;
+      color: #eef2ff;
+    }
+    .admin-shell { width: min(900px, calc(100% - 2rem)); margin: 0 auto; padding: 3rem 0; }
+    .admin-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+    .card { background: #111628; border: 1px solid #2b4c9a; border-radius: 12px; padding: 1.25rem; }
+    .login-card { max-width: 420px; margin: 10vh auto 0; }
+    form { display: grid; gap: 0.85rem; }
+    label { display: grid; gap: 0.35rem; font-size: 0.9rem; }
+    input, select, button {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #3d527f;
+      background: #090c16;
+      color: #fff;
+      font: inherit;
+    }
+    button { width: auto; cursor: pointer; background: #2454e6; border-color: #2454e6; font-weight: 700; }
+    button.secondary { background: transparent; border-color: #3d527f; }
+    .password-field { position: relative; }
+    .password-field input { padding-right: 5.25rem; }
+    .password-toggle {
+      position: absolute;
+      right: 0.45rem;
+      bottom: 0.45rem;
+      width: auto;
+      padding: 0.35rem 0.55rem;
+      border: 0;
+      background: transparent;
+      color: #9fb1de;
+      font-size: 0.8rem;
+    }
+    .error, .message { padding: 0.75rem 1rem; border-radius: 8px; }
+    .error { background: #4d1820; color: #ffdbe0; }
+    .message { background: #173f2c; color: #bfffd8; }
+    .uploads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .upload-item { overflow: hidden; }
+    .upload-item img { width: 100%; height: 180px; object-fit: cover; background: #fff; }
+    .upload-item .body { padding: 0.75rem; }
+    .upload-item small { display: block; color: #9fb1de; margin-bottom: 0.75rem; }
+    .login-card a, .admin-shell a { color: #9fb1de; }
+    @media (max-width: 700px) { .uploads { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="admin-shell">
+    <form class="card login-card" id="loginForm">
+      <h1>Portfolio Admin</h1>
+      <p id="loginError" class="error" hidden></p>
+      <label>Username<input id="username" autocomplete="username" required /></label>
+      <label>Password
+        <span class="password-field">
+          <input id="passwordInput" type="password" autocomplete="current-password" required />
+          <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <button type="submit">Sign in</button>
+      <a href="index.html">Back to portfolio</a>
+    </form>
+
+    <div id="adminPanel" hidden>
+      <div class="admin-head">
+        <h1>Manage Portfolio</h1>
+        <button class="secondary" id="logoutButton" type="button">Sign out</button>
+      </div>
+      <p class="message">Uploads are saved in this browser. They are not uploaded to GitHub or visible to visitors on another browser.</p>
+
+      <form class="card" id="uploadForm">
+        <label>Showcase
+          <select id="target" required>
+            <option value="">Choose a section</option>
+            <option value="sec-04">04 - Design Showcase I</option>
+            <option value="sec-05">05 - Design Showcase II</option>
+            <option value="sec-06">06 - Design Showcase III</option>
+            <option value="sec-07">07 - Design Showcase IV</option>
+            <option value="sec-08">08 - Logo Showcase</option>
+          </select>
+        </label>
+        <label>Image description
+          <input id="alt" placeholder="For example: Woods Kitchen promotional design" />
+        </label>
+        <label>Image file
+          <input id="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required />
+        </label>
+        <button type="submit">Add image</button>
+      </form>
+      <div class="uploads" id="uploads"></div>
+    </div>
+  </main>
+
+  <script>
+    const DB_NAME = "portfolioManager";
+    const STORE_NAME = "uploads";
+    const credentials = { username: "admin", password: "Portfolio2027!" };
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function getUploads() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const request = transaction.objectStore(STORE_NAME).getAll();
+        request.onsuccess = () => resolve(request.result.sort((a, b) => b.createdAt - a.createdAt));
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveUpload(upload) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+        transaction.objectStore(STORE_NAME).add(upload);
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error);
+      });
+    }
+
+    async function removeUpload(id) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+        transaction.objectStore(STORE_NAME).delete(id);
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error);
+      });
+    }
+
+    function showPanel() {
+      document.getElementById("loginForm").hidden = true;
+      document.getElementById("adminPanel").hidden = false;
+      renderUploads();
+    }
+
+    async function renderUploads() {
+      const items = await getUploads();
+      const container = document.getElementById("uploads");
+      container.replaceChildren();
+
+      items.forEach((item) => {
+        const article = document.createElement("article");
+        article.className = "card upload-item";
+        article.innerHTML = `
+          <img src="${item.data}" alt="" />
+          <div class="body">
+            <strong></strong>
+            <small></small>
+            <button type="button" class="secondary">Remove</button>
+          </div>
+        `;
+        article.querySelector("strong").textContent = item.alt;
+        article.querySelector("small").textContent = item.target;
+        article.querySelector("button").addEventListener("click", async () => {
+          await removeUpload(item.id);
+          renderUploads();
+        });
+        container.appendChild(article);
+      });
+    }
+
+    document.getElementById("passwordToggle").addEventListener("click", (event) => {
+      const input = document.getElementById("passwordInput");
+      const showPassword = input.type === "password";
+      input.type = showPassword ? "text" : "password";
+      event.currentTarget.textContent = showPassword ? "Hide" : "Show";
+      event.currentTarget.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+      event.currentTarget.setAttribute("aria-pressed", String(showPassword));
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("passwordInput").value;
+      if (username !== credentials.username || password !== credentials.password) {
+        const error = document.getElementById("loginError");
+        error.textContent = "Incorrect username or password.";
+        error.hidden = false;
+        return;
+      }
+      showPanel();
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      document.getElementById("adminPanel").hidden = true;
+      document.getElementById("loginForm").hidden = false;
+      document.getElementById("passwordInput").value = "";
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const file = document.getElementById("image").files[0];
+      const target = document.getElementById("target").value;
+      if (!file || !target) return;
+      if (file.size > 10 * 1024 * 1024) {
+        alert("The image must be smaller than 10 MB.");
+        return;
+      }
+      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+        alert("Only JPG, PNG, WEBP, or GIF images are allowed.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await saveUpload({
+          target,
+          alt: document.getElementById("alt").value.trim() || "Portfolio image",
+          data: reader.result,
+          createdAt: Date.now()
+        });
+        event.target.reset();
+        renderUploads();
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
