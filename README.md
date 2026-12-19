@@ -46,7 +46,7 @@ Full-stack portfolio built with **Node.js + Express + Neon PostgreSQL** (`backen
 
 - **Backend on Render** ([render.yaml](render.yaml)):
   - Root Directory: `backend`, Build: `npm ci`, Start: `npm start`, Health Check: `/api/ready`.
-  - Set `CORS_ORIGIN=https://slyzpablo.github.io`, `TRUST_PROXY=true`, `NODE_ENV=production`, `SESSION_SECRET`, and your Neon `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AWS_*`, and `NEON_STORAGE_BUCKET=uploads` environment variables.
+  - Set `CORS_ORIGIN=https://idolsgraphics-alt.github.io`, `TRUST_PROXY=true`, `NODE_ENV=production`, `SESSION_SECRET`, and your Neon `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AWS_*`, and `NEON_STORAGE_BUCKET=uploads` environment variables.
 - **Frontend on GitHub Pages** ([.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)):
   - In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**.
   - Set repository variable `RENDER_API_URL` (in **Settings → Secrets and variables → Actions → Variables**) to your Render service URL (e.g. `https://portfolio-backend.onrender.com`), or edit `frontend/js/config.js` directly.
