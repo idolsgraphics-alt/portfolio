@@ -1,6 +1,6 @@
+const isGitHubPages = window.location.hostname.endsWith(".github.io");
+
 window.PORTFOLIO_CONFIG = {
-  // For split hosting (GitHub Pages frontend + Render backend), set this to your Render URL
-  // (e.g. "https://portfolio-backend.onrender.com") or set the GitHub Actions variable RENDER_API_URL.
-  // Leave empty ("") for same-origin local/Render hosting.
-  apiBaseUrl: "",
+  // Automatically targets Render when served from GitHub Pages, and uses same-origin locally or on Render.
+  apiBaseUrl: isGitHubPages ? "https://portfolio-bte6.onrender.com" : "",
 };
