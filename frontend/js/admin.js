@@ -17,6 +17,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const imageInput = document.getElementById("image");
   const uploadsContainer = document.getElementById("uploads");
 
+  const API_BASE = (window.PORTFOLIO_CONFIG?.apiBaseUrl || "").replace(/\/+$/, "");
+  const FETCH_CREDENTIALS = API_BASE ? "include" : "same-origin";
+
+  function resolveApiUrl(path) {
+    return API_BASE ? `${API_BASE}${path}` : path;
+  }
+
+  function resolveUploadSrc(filePath) {
+    const clean = filePath.replace(/^\/+/, "");
+    return API_BASE ? `${API_BASE}/${clean}` : `/${clean}`;
+  }
+
   let csrfToken = "";
   let targetLabels = {
     "sec-04": "04 - Design Showcase I",
@@ -72,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
       article.className = "admin-card upload-item";
 
       const img = document.createElement("img");
-      img.src = `/${upload.file}`;
+      img.src = resolveUploadSrc(upload.file);
       img.alt = "";
       img.loading = "lazy";
 
@@ -107,8 +119,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function refreshSession() {
     try {
-      const response = await fetch("/api/admin/session", {
-        credentials: "same-origin",
+      const response = await fetch(resolveApiUrl("/api/admin/session"), {
+        credentials: FETCH_CREDENTIALS,
         headers: { Accept: "application/json" },
       });
       const data = await response.json();
@@ -134,9 +146,9 @@ document.addEventListener("DOMContentLoaded", () => {
     buttonEl.disabled = true;
 
     try {
-      const response = await fetch(`/api/admin/uploads/${encodeURIComponent(fileName)}`, {
+      const response = await fetch(resolveApiUrl(`/api/admin/uploads/${encodeURIComponent(fileName)}`), {
         method: "DELETE",
-        credentials: "same-origin",
+        credentials: FETCH_CREDENTIALS,
         headers: {
           "x-csrf-token": csrfToken,
           Accept: "application/json",
@@ -179,9 +191,9 @@ document.addEventListener("DOMContentLoaded", () => {
     loginSubmitBtn.disabled = true;
 
     try {
-      const response = await fetch("/api/admin/login", {
+      const response = await fetch(resolveApiUrl("/api/admin/login"), {
         method: "POST",
-        credentials: "same-origin",
+        credentials: FETCH_CREDENTIALS,
         headers: {
           "Content-Type": "application/json",
           "x-csrf-token": csrfToken,
@@ -211,9 +223,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   logoutButton.addEventListener("click", async () => {
     try {
-      await fetch("/api/admin/logout", {
+      await fetch(resolveApiUrl("/api/admin/logout"), {
         method: "POST",
-        credentials: "same-origin",
+        credentials: FETCH_CREDENTIALS,
         headers: {
           "x-csrf-token": csrfToken,
           Accept: "application/json",
@@ -257,9 +269,9 @@ document.addEventListener("DOMContentLoaded", () => {
     uploadSubmitBtn.disabled = true;
 
     try {
-      const response = await fetch("/api/admin/uploads", {
+      const response = await fetch(resolveApiUrl("/api/admin/uploads"), {
         method: "POST",
-        credentials: "same-origin",
+        credentials: FETCH_CREDENTIALS,
         headers: {
           "x-csrf-token": csrfToken,
           Accept: "application/json",

@@ -45,6 +45,33 @@ a {
   text-decoration: none;
 }
 
+/* Visible keyboard focus & skip-to-content link */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.zoomable:focus-visible {
+  outline: 2px solid #7ea6ff;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 200;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background: #1e4dff;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.skip-link:focus {
+  left: 1rem;
+}
+
 .container {
   width: min(860px, calc(100% - 2rem));
   max-width: 860px;
@@ -927,6 +954,31 @@ a {
 .upload-item .admin-btn-secondary {
   margin-top: auto;
   align-self: flex-start;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .header-glow-line,
+  .footer-glow-line,
+  .brand-dot,
+  .float-card {
+    animation: none !important;
+  }
+
+  .reveal,
+  .glow-hover,
+  .tool-pill,
+  .contact-link,
+  .back-top-btn,
+  .logo-stage img {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
 
 /* Responsive */

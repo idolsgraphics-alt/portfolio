@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070911" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Portfolio Admin</title>
-  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="admin-body">
-  <main class="admin-shell">
+  <a href="#admin-main" class="skip-link">Skip to main content</a>
+
+  <main id="admin-main" tabindex="-1" class="admin-shell">
     <form class="admin-card login-card d-none" id="loginForm">
       <h1 class="h3 fw-bold mb-1">Portfolio Admin</h1>
       <p class="admin-subtitle mb-2">Sign in to manage showcase &amp; logo uploads.</p>
@@ -45,7 +50,7 @@
 
       <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
         <button class="btn admin-btn-primary" type="submit" id="loginSubmitBtn">Sign in</button>
-        <a href="/" class="admin-link">Back to portfolio</a>
+        <a href="./" class="admin-link">Back to portfolio</a>
       </div>
     </form>
 
@@ -53,10 +58,10 @@
       <div class="admin-head">
         <div>
           <h1 class="h3 fw-bold mb-1">Manage Portfolio</h1>
-          <p class="admin-subtitle mb-0">Uploads are persisted in Neon PostgreSQL and displayed live.</p>
+          <p class="admin-subtitle mb-0">Uploads are sanitized to WebP, persisted in Neon PostgreSQL, and displayed live.</p>
         </div>
         <div class="d-flex align-items-center gap-2">
-          <a href="/" class="btn admin-btn-secondary">View portfolio</a>
+          <a href="./" class="btn admin-btn-secondary">View portfolio</a>
           <button class="btn admin-btn-secondary" id="logoutButton" type="button">Sign out</button>
         </div>
       </div>
@@ -78,13 +83,14 @@
             </select>
           </div>
           <div class="col-md-7">
-            <label class="form-label admin-label" for="alt">Image description</label>
+            <label class="form-label admin-label" for="alt">Image description (alt text for visitors &amp; screen readers)</label>
             <input
               class="form-control admin-input"
               id="alt"
               name="alt"
               maxlength="180"
               placeholder="For example: Woods Kitchen promotional design"
+              required
             />
           </div>
           <div class="col-12">
@@ -108,7 +114,8 @@
     </div>
   </main>
 
-  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

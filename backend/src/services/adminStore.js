@@ -14,13 +14,12 @@ export async function findAdminByUsername(username) {
   return result.rowCount > 0 ? result.rows[0] : null;
 }
 
-export async function upsertAdmin({ username, passwordHash }) {
+export async function upsertAdmin({ username, passwordHash }, pool = getPool()) {
   const cleanUsername = typeof username === 'string' ? username.trim() : '';
   if (!cleanUsername || cleanUsername.length > 64) {
     throw new Error('Admin username must be 1 to 64 characters.');
   }
 
-  const pool = getPool();
   const result = await pool.query(
     `
       INSERT INTO admins (username, password_hash)

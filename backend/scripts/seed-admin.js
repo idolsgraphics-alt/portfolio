@@ -2,7 +2,7 @@ import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import bcrypt from 'bcryptjs';
 import { env, validateDatabaseEnv } from '../src/config/env.js';
-import { closePool, getPool } from '../src/db/pool.js';
+import { createDirectPool } from '../src/db/pool.js';
 import { ensureSchema } from '../src/db/schema.js';
 import { upsertAdmin } from '../src/services/adminStore.js';
 
@@ -38,20 +38,18 @@ async function main() {
   validateDatabaseEnv();
 
   const { username, password } = await resolveCredentials();
-  const pool = getPool();
-  await ensureSchema(pool);
-
-  const passwordHash = await bcrypt.hash(password, 12);
-  const admin = await upsertAdmin({ username, passwordHash });
-
-  console.log(`Admin user "${admin.username}" (id=${admin.id}) seeded in Neon PostgreSQL.`);
+  const migrationPool = createDirectPool();
+  try {
+    await ensureSchema(migrationPool);
+    const passwordHash = await bcrypt.hash(password, 12);
+    const admin = await upsertAdmin({ username, passwordHash }, migrationPool);
+    console.log(`Admin user "${admin.username}" (id=${admin.id}) seeded in Neon PostgreSQL.`);
+  } finally {
+    await migrationPool.end();
+  }
 }
 
-main()
-  .catch((err) => {
-    console.error('Admin seed failed:', err.message);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await closePool();
-  });
+main().catch((err) => {
+  console.error('Admin seed failed:', err.message);
+  process.exitCode = 1;
+});

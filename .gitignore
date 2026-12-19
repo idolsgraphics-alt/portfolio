@@ -2,3 +2,6 @@ backend/node_modules/
 backend/.env
 .DS_Store
 Thumbs.db
+.neon
+node_modules/
+.env.local

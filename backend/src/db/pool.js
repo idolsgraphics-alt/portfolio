@@ -3,19 +3,29 @@ import { env } from '../config/env.js';
 
 const { Pool } = pg;
 
-function buildSslConfig(databaseUrl) {
+export function buildSslConfig(databaseUrl, rejectUnauthorized = env.pgSslRejectUnauthorized) {
   if (!databaseUrl || databaseUrl.includes('sslmode=disable')) {
     return false;
   }
-  const isLocal = databaseUrl.includes('localhost') || databaseUrl.includes('127.0.0.1');
+
+  let hostname = '';
+  try {
+    hostname = new URL(databaseUrl).hostname;
+  } catch {
+    hostname = '';
+  }
+
+  const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
   if (isLocal && !databaseUrl.includes('sslmode=require')) {
     return false;
   }
-  return { rejectUnauthorized: false };
+
+  return { rejectUnauthorized };
 }
 
 let poolInstance = null;
 
+// Pooled connection for normal application traffic (DATABASE_URL)
 export function getPool() {
   if (!poolInstance) {
     poolInstance = new Pool({
@@ -27,6 +37,18 @@ export function getPool() {
     });
   }
   return poolInstance;
+}
+
+// Direct/unpooled connection for schema migrations and DDL (DATABASE_URL_UNPOOLED)
+export function createDirectPool() {
+  const connStr = env.databaseUrlUnpooled || env.databaseUrl;
+  return new Pool({
+    connectionString: connStr,
+    ssl: buildSslConfig(connStr),
+    max: 2,
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 10_000,
+  });
 }
 
 export async function checkDbHealth() {
