@@ -9,6 +9,48 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required.').max(256, 'Password is too long.'),
 });
 
+export const updateCredentialsSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, 'Current password is required.')
+      .max(256, 'Current password is too long.'),
+    newUsername: z
+      .string()
+      .trim()
+      .min(3, 'Username must be at least 3 characters.')
+      .max(64, 'Username must be 64 characters or fewer.')
+      .optional(),
+    newPassword: z
+      .string()
+      .max(256, 'New password is too long.')
+      .optional()
+      .default(''),
+    confirmPassword: z
+      .string()
+      .max(256, 'Confirmation password is too long.')
+      .optional()
+      .default(''),
+  })
+  .superRefine((data, ctx) => {
+    if (data.newPassword.length > 0) {
+      if (data.newPassword.length < 8) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['newPassword'],
+          message: 'New password must be at least 8 characters.',
+        });
+      }
+      if (data.newPassword !== data.confirmPassword) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['confirmPassword'],
+          message: 'New password and confirmation do not match.',
+        });
+      }
+    }
+  });
+
 export const uploadBodySchema = z.object({
   target: z.enum(TARGET_KEYS, {
     errorMap: () => ({ message: 'Choose a valid portfolio section.' }),

@@ -5,7 +5,12 @@ import { requireAdmin } from '../middleware/auth.js';
 import { verifyCsrf } from '../middleware/csrf.js';
 import { loginLimiter } from '../middleware/rateLimit.js';
 import { validateRequest } from '../middleware/validate.js';
-import { fileNameParamSchema, loginSchema, uploadBodySchema } from '../validation/schemas.js';
+import {
+  fileNameParamSchema,
+  loginSchema,
+  updateCredentialsSchema,
+  uploadBodySchema,
+} from '../validation/schemas.js';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -30,6 +35,13 @@ export function createAdminRouter(deps = {}) {
     controller.login,
   );
   router.post('/api/admin/logout', requireAdmin, verifyCsrf, controller.logout);
+  router.put(
+    '/api/admin/credentials',
+    requireAdmin,
+    verifyCsrf,
+    validateRequest({ body: updateCredentialsSchema }),
+    controller.updateCredentials,
+  );
   router.post(
     '/api/admin/uploads',
     requireAdmin,

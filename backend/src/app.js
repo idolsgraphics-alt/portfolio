@@ -59,7 +59,7 @@ export function createApp({
           return callback(null, false);
         },
         credentials: true,
-        methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'x-csrf-token'],
       }),
     );

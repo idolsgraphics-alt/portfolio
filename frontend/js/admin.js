@@ -4,9 +4,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginSubmitBtn = document.getElementById("loginSubmitBtn");
   const usernameInput = document.getElementById("username");
   const passwordInput = document.getElementById("passwordInput");
-  const passwordToggle = document.getElementById("passwordToggle");
 
   const adminPanel = document.getElementById("adminPanel");
+  const signedInUser = document.getElementById("signedInUser");
   const logoutButton = document.getElementById("logoutButton");
   const panelError = document.getElementById("panelError");
   const panelMessage = document.getElementById("panelMessage");
@@ -16,6 +16,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const altInput = document.getElementById("alt");
   const imageInput = document.getElementById("image");
   const uploadsContainer = document.getElementById("uploads");
+
+  const accountForm = document.getElementById("accountForm");
+  const accountError = document.getElementById("accountError");
+  const accountMessage = document.getElementById("accountMessage");
+  const accountSubmitBtn = document.getElementById("accountSubmitBtn");
+  const newUsernameInput = document.getElementById("newUsername");
+  const currentPasswordInput = document.getElementById("currentPassword");
+  const newPasswordInput = document.getElementById("newPassword");
+  const confirmPasswordInput = document.getElementById("confirmPassword");
 
   const API_BASE = (window.PORTFOLIO_CONFIG?.apiBaseUrl || "").replace(/\/+$/, "");
   const FETCH_CREDENTIALS = API_BASE ? "include" : "same-origin";
@@ -30,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   let csrfToken = "";
+  let currentUsername = "";
   let targetLabels = {
     "sec-04": "04 - Design Showcase I",
     "sec-05": "05 - Design Showcase II",
@@ -48,17 +58,30 @@ document.addEventListener("DOMContentLoaded", () => {
     el.classList.remove("d-none");
   }
 
+  function syncUsernameDisplay(username) {
+    currentUsername = username || "";
+    if (signedInUser) {
+      signedInUser.textContent = currentUsername || "admin";
+    }
+    if (newUsernameInput && currentUsername) {
+      newUsernameInput.value = currentUsername;
+    }
+  }
+
   function showLoginView() {
     adminPanel.classList.add("d-none");
     loginForm.classList.remove("d-none");
     showAlert(panelError, "");
     showAlert(panelMessage, "");
+    showAlert(accountError, "");
+    showAlert(accountMessage, "");
   }
 
-  function showPanelView(uploads) {
+  function showPanelView(uploads, username) {
     loginForm.classList.add("d-none");
     adminPanel.classList.remove("d-none");
     showAlert(loginError, "");
+    syncUsernameDisplay(username);
     renderUploads(uploads);
   }
 
@@ -130,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (data.authenticated) {
-        showPanelView(data.uploads || []);
+        showPanelView(data.uploads || [], data.username || "");
       } else {
         showLoginView();
       }
@@ -175,15 +198,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  if (passwordInput && passwordToggle) {
-    passwordToggle.addEventListener("click", () => {
-      const showPassword = passwordInput.type === "password";
-      passwordInput.type = showPassword ? "text" : "password";
-      passwordToggle.textContent = showPassword ? "Hide" : "Show";
-      passwordToggle.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
-      passwordToggle.setAttribute("aria-pressed", String(showPassword));
+  document.querySelectorAll("[data-toggle-password]").forEach((toggleBtn) => {
+    toggleBtn.addEventListener("click", () => {
+      const targetId = toggleBtn.getAttribute("data-toggle-password");
+      const input = targetId ? document.getElementById(targetId) : null;
+      if (!input) return;
+      const showPassword = input.type === "password";
+      input.type = showPassword ? "text" : "password";
+      toggleBtn.textContent = showPassword ? "Hide" : "Show";
+      toggleBtn.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+      toggleBtn.setAttribute("aria-pressed", String(showPassword));
     });
-  }
+  });
 
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -213,7 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       csrfToken = data.csrfToken || csrfToken;
       passwordInput.value = "";
-      showPanelView(data.uploads || []);
+      showPanelView(data.uploads || [], data.username || "");
     } catch {
       showAlert(loginError, "Network error while signing in.");
     } finally {
@@ -299,6 +325,82 @@ document.addEventListener("DOMContentLoaded", () => {
       uploadSubmitBtn.disabled = false;
     }
   });
+
+  if (accountForm) {
+    accountForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showAlert(accountError, "");
+      showAlert(accountMessage, "");
+
+      const newUsername = newUsernameInput.value.trim();
+      const currentPassword = currentPasswordInput.value;
+      const newPassword = newPasswordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+
+      if (!currentPassword) {
+        showAlert(accountError, "Current password is required.");
+        return;
+      }
+      if (newUsername.length < 3) {
+        showAlert(accountError, "Username must be at least 3 characters.");
+        return;
+      }
+      if (newPassword.length > 0 && newPassword.length < 8) {
+        showAlert(accountError, "New password must be at least 8 characters.");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showAlert(accountError, "New password and confirmation do not match.");
+        return;
+      }
+      if (newUsername === currentUsername && newPassword.length === 0) {
+        showAlert(accountError, "Enter a new username or a new password to update.");
+        return;
+      }
+
+      accountSubmitBtn.disabled = true;
+
+      try {
+        const response = await fetch(resolveApiUrl("/api/admin/credentials"), {
+          method: "PUT",
+          credentials: FETCH_CREDENTIALS,
+          headers: {
+            "Content-Type": "application/json",
+            "x-csrf-token": csrfToken,
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            currentPassword,
+            newUsername,
+            newPassword,
+            confirmPassword,
+          }),
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401 && data.error?.includes("Session expired")) {
+          await refreshSession();
+          return;
+        }
+
+        if (!response.ok) {
+          showAlert(accountError, data.error || "Could not update credentials.");
+          return;
+        }
+
+        csrfToken = data.csrfToken || csrfToken;
+        syncUsernameDisplay(data.username || newUsername);
+        currentPasswordInput.value = "";
+        newPasswordInput.value = "";
+        confirmPasswordInput.value = "";
+        showAlert(accountMessage, data.message || "Admin credentials updated.");
+      } catch {
+        showAlert(accountError, "Network error while updating credentials.");
+      } finally {
+        accountSubmitBtn.disabled = false;
+      }
+    });
+  }
 
   refreshSession();
 });

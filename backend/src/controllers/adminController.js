@@ -3,7 +3,11 @@ import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
 import { createLoginTracker } from '../middleware/loginProtection.js';
 import { recordAuditEvent } from '../services/auditService.js';
-import { findAdminByUsername } from '../services/adminStore.js';
+import {
+  findAdminById,
+  findAdminByUsername,
+  updateAdminCredentials,
+} from '../services/adminStore.js';
 import { sanitizeAndOptimizeImage } from '../services/imageProcessor.js';
 import {
   ALLOWED_TARGETS,
@@ -19,6 +23,8 @@ const DUMMY_BCRYPT_HASH = '$2b$12$C6UzMDM.H6dfI/f/IKcEeO6g9lE7h8l9hJ6V6k8V8n9p0q
 
 export function createAdminController({
   findAdmin = findAdminByUsername,
+  findAdminByPk = findAdminById,
+  saveAdminCredentials = updateAdminCredentials,
   getUploads = listUploads,
   getUploadCount = countUploads,
   saveUpload = createUpload,
@@ -125,6 +131,83 @@ export function createAdminController({
         res.clearCookie('portfolio.sid');
         return res.json({ ok: true });
       });
+    },
+
+    async updateCredentials(req, res, next) {
+      try {
+        const { currentPassword, newUsername, newPassword } = req.validatedBody;
+        const adminId = req.session?.adminId;
+        const ip = req.ip;
+
+        const admin = await findAdminByPk(adminId);
+        if (!admin) {
+          throw ApiError.unauthorized('Session expired. Please sign in again.');
+        }
+
+        const currentPasswordValid = await bcrypt.compare(currentPassword, admin.password_hash);
+        if (!currentPasswordValid) {
+          await audit({
+            eventType: 'credentials_update_failed',
+            actor: admin.username,
+            ipAddress: ip,
+            persist: persistAudit,
+          });
+          throw ApiError.unauthorized('Current password is incorrect.');
+        }
+
+        const usernameChanged = Boolean(newUsername && newUsername !== admin.username);
+        const passwordChanged = Boolean(newPassword && newPassword.length > 0);
+
+        if (!usernameChanged && !passwordChanged) {
+          throw ApiError.badRequest('Enter a new username or a new password to update.');
+        }
+
+        const passwordHash = passwordChanged ? await bcrypt.hash(newPassword, 12) : null;
+        const updated = await saveAdminCredentials({
+          id: admin.id,
+          username: usernameChanged ? newUsername : null,
+          passwordHash,
+        });
+
+        if (!updated) {
+          throw ApiError.notFound('Admin account could not be found.');
+        }
+
+        req.session.regenerate((regenErr) => {
+          if (regenErr) {
+            return next(regenErr);
+          }
+          req.session.adminLoggedIn = true;
+          req.session.adminId = updated.id;
+          req.session.adminUsername = updated.username;
+          req.session.csrfToken = crypto.randomBytes(32).toString('hex');
+
+          return req.session.save(async (saveErr) => {
+            if (saveErr) {
+              return next(saveErr);
+            }
+            try {
+              await audit({
+                eventType: 'credentials_updated',
+                actor: updated.username,
+                ipAddress: ip,
+                metadata: { usernameChanged, passwordChanged },
+                persist: persistAudit,
+              });
+
+              return res.json({
+                message: 'Admin credentials updated.',
+                username: updated.username,
+                csrfToken: req.session.csrfToken,
+              });
+            } catch (auditErr) {
+              return next(auditErr);
+            }
+          });
+        });
+      } catch (err) {
+        return next(err);
+      }
     },
 
     async uploadImage(req, res, next) {
