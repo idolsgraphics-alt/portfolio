@@ -1,11 +1,9 @@
 name: Deploy Frontend to GitHub Pages
 
+# Manual trigger only while GitHub Pages uses "Deploy from a branch" (main / root).
+# If the repository owner switches Settings -> Pages -> Source to "GitHub Actions",
+# you can re-enable automatic `push` triggers here.
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:

@@ -30,11 +30,8 @@ jobs:
       - name: Security audit
         run: npm audit --audit-level=moderate
 
-      - name: Syntax check
-        run: |
-          for f in src/**/*.js scripts/*.js tests/*.test.js; do
-            node --check "$f"
-          done
+      - name: Syntax & build check
+        run: npm run build
 
       - name: Run automated tests
         run: npm test
