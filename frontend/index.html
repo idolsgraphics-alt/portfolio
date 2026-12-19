@@ -4,36 +4,50 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Emmanuel Nyekanyeka — Portfolio 2027</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header class="site-header" id="top">
     <div class="header-glow-line"></div>
-    <div class="container header-inner">
-      <a href="#sec-01" class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>EMMANUEL NYEKANYEKA</span>
-        <span class="brand-year">2027</span>
-      </a>
+    <nav class="navbar navbar-expand-md py-0" aria-label="Portfolio sections">
+      <div class="container header-inner">
+        <a href="#sec-01" class="brand navbar-brand m-0 p-0">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>EMMANUEL NYEKANYEKA</span>
+          <span class="brand-year">2027</span>
+        </a>
 
-      <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+        <button
+          class="nav-toggle navbar-toggler"
+          id="navToggle"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#siteNav"
+          aria-controls="siteNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
 
-      <nav class="site-nav" id="siteNav" aria-label="Portfolio sections">
-        <a href="#sec-01">01. About Me</a>
-        <a href="#sec-02">02. What I Do</a>
-        <a href="#sec-03">03. Education</a>
-        <a href="#sec-04">04. Showcase I</a>
-        <a href="#sec-05">05. Showcase II</a>
-        <a href="#sec-06">06. Showcase III</a>
-        <a href="#sec-07">07. Showcase IV</a>
-        <a href="#sec-08">08. Logos</a>
-        <a href="#sec-09">09. Contact</a>
-      </nav>
-    </div>
+        <div class="collapse navbar-collapse justify-content-end" id="siteNav">
+          <div class="site-nav navbar-nav">
+            <a class="nav-link" href="#sec-01">01. About Me</a>
+            <a class="nav-link" href="#sec-02">02. What I Do</a>
+            <a class="nav-link" href="#sec-03">03. Education</a>
+            <a class="nav-link" href="#sec-04">04. Showcase I</a>
+            <a class="nav-link" href="#sec-05">05. Showcase II</a>
+            <a class="nav-link" href="#sec-06">06. Showcase III</a>
+            <a class="nav-link" href="#sec-07">07. Showcase IV</a>
+            <a class="nav-link" href="#sec-08">08. Logos</a>
+            <a class="nav-link" href="#sec-09">09. Contact</a>
+          </div>
+        </div>
+      </div>
+    </nav>
   </header>
 
   <main class="container main-flow">
@@ -46,7 +60,15 @@
 
       <div class="about-layout">
         <div class="about-photo float-card">
-          <img src="images/portrait.png" alt="Emmanuel Nyekanyeka" class="zoomable" />
+          <img
+            src="images/portrait.png"
+            alt="Emmanuel Nyekanyeka"
+            class="zoomable"
+            width="768"
+            height="1151"
+            fetchpriority="high"
+            decoding="async"
+          />
         </div>
 
         <div class="about-text">
@@ -56,7 +78,7 @@
             I started graphic design in 2016 and went to Sanwecka in 2019 to improve my skills, where I earned a certificate in Graphic Designing and Video Production.
           </p>
           <p>
-            I also hold a Diploma and Advanced Diploma in IT System Support (2021–2022) from St. John II Paul Catholic College / Malawi Polytechnic Continuing Education Centre.                         I am currently pursuing a Bachelor’s Degree in Information Technology (Year 4) at Blantyre International University.
+            I also hold a Diploma and Advanced Diploma in IT System Support (2021–2022) from St. John II Paul Catholic College / Malawi Polytechnic Continuing Education Centre. I am currently pursuing a Bachelor’s Degree in Information Technology (Year 4) at Blantyre International University.
           </p>
 
           <div class="info-group">
@@ -177,7 +199,7 @@
         <span class="block-num">04</span>
         <h2>Design Showcase</h2>
       </div>
-      <div class="artwork-grid">
+      <div class="artwork-grid" data-upload-grid="sec-04">
         <figure class="artwork-frame glow-hover">
           <img src="images/artwork-01.jpg" alt="Woods Kitchen Samosa Design" class="zoomable" loading="lazy" />
         </figure>
@@ -223,7 +245,7 @@
         <span class="block-num">05</span>
         <h2>Design Showcase</h2>
       </div>
-      <div class="artwork-grid">
+      <div class="artwork-grid" data-upload-grid="sec-05">
         <figure class="artwork-frame glow-hover">
           <img src="images/artwork-19.jpg" alt="Nancy's Soft Loans Access Funds Design" class="zoomable" loading="lazy" />
         </figure>
@@ -260,7 +282,7 @@
         <span class="block-num">06</span>
         <h2>Design Showcase</h2>
       </div>
-      <div class="artwork-grid">
+      <div class="artwork-grid" data-upload-grid="sec-06">
         <figure class="artwork-frame glow-hover">
           <img src="images/artwork-08.jpg" alt="Liqour Master Ladies Night Design" class="zoomable" loading="lazy" />
         </figure>
@@ -300,7 +322,7 @@
         <span class="block-num">07</span>
         <h2>Design Showcase</h2>
       </div>
-      <div class="artwork-grid">
+      <div class="artwork-grid" data-upload-grid="sec-07">
         <figure class="artwork-frame glow-hover">
           <img src="images/artwork-10.jpg" alt="Idols Graphics Tell A Friend Design" class="zoomable" loading="lazy" />
         </figure>
@@ -343,7 +365,7 @@
         <span class="block-num">08</span>
         <h2>Logo Showcase</h2>
       </div>
-      <div class="logo-grid">
+      <div class="logo-grid" data-upload-grid="sec-08">
         <figure class="logo-card glow-hover">
           <div class="logo-stage">
             <img src="images/logo-01.png" alt="Tech House MW Logo" class="zoomable" data-light-zoom="true" loading="lazy" />
@@ -444,8 +466,10 @@
         <span>Emmanuel Nyekanyeka · Portfolio 2027</span>
       </div>
       <div class="footer-roles">Graphic Designer · Visual Designer · Developer</div>
-      <a href="admin.html" class="back-top-btn">Admin</a>
-      <a href="#sec-01" class="back-top-btn" aria-label="Back to 01. About Me">Back to 01 ↑</a>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="/admin" class="back-top-btn">Admin</a>
+        <a href="#sec-01" class="back-top-btn" aria-label="Back to 01. About Me">Back to 01 ↑</a>
+      </div>
     </div>
   </footer>
 
@@ -457,6 +481,7 @@
     <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next image">&#8594;</button>
   </div>
 
-  <script src="script.js"></script>
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

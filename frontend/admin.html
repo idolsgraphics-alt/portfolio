@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Admin</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="admin-body">
+  <main class="admin-shell">
+    <form class="admin-card login-card d-none" id="loginForm">
+      <h1 class="h3 fw-bold mb-1">Portfolio Admin</h1>
+      <p class="admin-subtitle mb-2">Sign in to manage showcase &amp; logo uploads.</p>
+
+      <div id="loginError" class="admin-alert admin-alert-error d-none" role="alert"></div>
+
+      <div>
+        <label class="form-label admin-label" for="username">Username</label>
+        <input class="form-control admin-input" id="username" name="username" autocomplete="username" required />
+      </div>
+
+      <div>
+        <label class="form-label admin-label" for="passwordInput">Password</label>
+        <div class="password-field">
+          <input
+            class="form-control admin-input"
+            id="passwordInput"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            class="password-toggle"
+            id="passwordToggle"
+            type="button"
+            aria-label="Show password"
+            aria-pressed="false"
+          >
+            Show
+          </button>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
+        <button class="btn admin-btn-primary" type="submit" id="loginSubmitBtn">Sign in</button>
+        <a href="/" class="admin-link">Back to portfolio</a>
+      </div>
+    </form>
+
+    <div id="adminPanel" class="d-none">
+      <div class="admin-head">
+        <div>
+          <h1 class="h3 fw-bold mb-1">Manage Portfolio</h1>
+          <p class="admin-subtitle mb-0">Uploads are persisted in Neon PostgreSQL and displayed live.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="/" class="btn admin-btn-secondary">View portfolio</a>
+          <button class="btn admin-btn-secondary" id="logoutButton" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <div id="panelError" class="admin-alert admin-alert-error d-none mb-3" role="alert"></div>
+      <div id="panelMessage" class="admin-alert admin-alert-success d-none mb-3" role="status"></div>
+
+      <form class="admin-card mb-4" id="uploadForm">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label admin-label" for="target">Showcase</label>
+            <select class="form-select admin-input" id="target" name="target" required>
+              <option value="">Choose a section</option>
+              <option value="sec-04">04 - Design Showcase I</option>
+              <option value="sec-05">05 - Design Showcase II</option>
+              <option value="sec-06">06 - Design Showcase III</option>
+              <option value="sec-07">07 - Design Showcase IV</option>
+              <option value="sec-08">08 - Logo Showcase</option>
+            </select>
+          </div>
+          <div class="col-md-7">
+            <label class="form-label admin-label" for="alt">Image description</label>
+            <input
+              class="form-control admin-input"
+              id="alt"
+              name="alt"
+              maxlength="180"
+              placeholder="For example: Woods Kitchen promotional design"
+            />
+          </div>
+          <div class="col-12">
+            <label class="form-label admin-label" for="image">Image file (JPG, PNG, WEBP, GIF — max 10 MB)</label>
+            <input
+              class="form-control admin-input"
+              id="image"
+              name="image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              required
+            />
+          </div>
+          <div class="col-12">
+            <button class="btn admin-btn-primary" type="submit" id="uploadSubmitBtn">Add image</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="row row-cols-1 row-cols-md-3 g-3" id="uploads"></div>
+    </div>
+  </main>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

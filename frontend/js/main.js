@@ -1,30 +1,27 @@
-document.addEventListener("DOMContentLoaded", () => {
-  // Mobile menu toggle
-  const navToggle = document.getElementById("navToggle");
-  const siteNav = document.getElementById("siteNav");
+document.addEventListener("DOMContentLoaded", async () => {
+  const siteNavCollapse = document.getElementById("siteNav");
 
-  if (navToggle && siteNav) {
-    navToggle.addEventListener("click", () => {
-      const open = siteNav.classList.toggle("open");
-      navToggle.setAttribute("aria-expanded", String(open));
-    });
-
-    siteNav.querySelectorAll("a").forEach((link) => {
+  // Close Bootstrap mobile collapse drawer when a nav link is clicked
+  if (siteNavCollapse) {
+    siteNavCollapse.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => {
-        siteNav.classList.remove("open");
-        navToggle.setAttribute("aria-expanded", "false");
+        if (window.bootstrap?.Collapse) {
+          const instance = window.bootstrap.Collapse.getInstance(siteNavCollapse);
+          if (instance) instance.hide();
+        }
       });
     });
   }
 
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", (event) => {
-      const target = document.querySelector(link.getAttribute("href"));
+      const href = link.getAttribute("href");
+      const target = href ? document.querySelector(href) : null;
       if (!target) return;
 
       event.preventDefault();
       target.scrollIntoView({ behavior: "smooth", block: "start" });
-      history.replaceState(null, "", link.getAttribute("href"));
+      history.replaceState(null, "", href);
     });
   });
 
@@ -49,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   sections.forEach((sec) => revealObserver.observe(sec));
 
-  // Highlight active section (01 -> 08) in header nav
+  // Highlight active section (01 -> 09) in header nav
   const navObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -72,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lbPrev = document.getElementById("lbPrev");
   const lbNext = document.getElementById("lbNext");
 
-  let zoomables = Array.from(document.querySelectorAll(".zoomable"));
+  let zoomables = [];
   let currentIndex = 0;
 
   function showIndex(idx) {
@@ -102,6 +99,58 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function buildUploadedFigure(upload) {
+    const img = document.createElement("img");
+    img.src = upload.file;
+    img.alt = upload.alt || "Portfolio image";
+    img.className = "zoomable";
+    img.loading = "lazy";
+
+    if (upload.target === "sec-08") {
+      img.dataset.lightZoom = "true";
+      const figure = document.createElement("figure");
+      figure.className = "logo-card glow-hover";
+
+      const stage = document.createElement("div");
+      stage.className = "logo-stage";
+      stage.appendChild(img);
+      figure.appendChild(stage);
+      return figure;
+    }
+
+    const figure = document.createElement("figure");
+    figure.className = "artwork-frame glow-hover";
+    figure.appendChild(img);
+    return figure;
+  }
+
+  async function loadDynamicUploads() {
+    try {
+      const response = await fetch("/api/uploads", {
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) return;
+
+      const payload = await response.json();
+      const uploads = Array.isArray(payload?.uploads) ? payload.uploads : [];
+
+      // Prepend newest uploads first while preserving DESC order
+      for (let i = uploads.length - 1; i >= 0; i -= 1) {
+        const upload = uploads[i];
+        if (!upload || typeof upload.target !== "string" || typeof upload.file !== "string") {
+          continue;
+        }
+        const grid = document.querySelector(`[data-upload-grid="${CSS.escape(upload.target)}"]`);
+        if (!grid) continue;
+
+        grid.prepend(buildUploadedFigure(upload));
+      }
+    } catch {
+      // Static portfolio items remain visible even if /api/uploads is unavailable
+    }
+  }
+
+  await loadDynamicUploads();
   bindZoomables();
 
   lbPrev.addEventListener("click", () => showIndex(currentIndex - 1));
@@ -118,5 +167,4 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "ArrowLeft") showIndex(currentIndex - 1);
     if (e.key === "ArrowRight") showIndex(currentIndex + 1);
   });
-
 });
